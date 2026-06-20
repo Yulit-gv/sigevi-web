@@ -6,16 +6,16 @@ function sanitizeFolderSegment(value) {
 }
 
 function buildSharePointFolderTree(project) {
-  var projectCode = sanitizeFolderSegment(project.projectCode);
-  var projectName = sanitizeFolderSegment(project.projectName);
-  var clientName = sanitizeFolderSegment(project.clientName);
-  var location = sanitizeFolderSegment(project.location);
+  const projectCode = sanitizeFolderSegment(project.projectCode);
+  const projectName = sanitizeFolderSegment(project.projectName);
+  const clientName = sanitizeFolderSegment(project.clientName);
+  const location = sanitizeFolderSegment(project.location);
 
   if (!projectCode || !projectName || !clientName || !location) {
     throw new Error("Todos los campos del proyecto son requeridos.");
   }
 
-  var root = projectCode + " - " + projectName;
+  const root = projectCode + " - " + projectName;
 
   return {
     root: root,

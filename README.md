@@ -35,5 +35,5 @@ La primera funcionalidad implementada permite:
 Ejecutar:
 
 ```bash
-node --test /home/runner/work/SiGeVi_Web/SiGeVi_Web/tests/sharepointFolderTree.test.js
+node --test tests/sharepointFolderTree.test.js
 ```
