@@ -15,7 +15,7 @@ function buildSharePointFolderTree(project) {
     throw new Error("Todos los campos del proyecto son requeridos.");
   }
 
-  const root = projectCode + " - " + projectName;
+  const root = `${projectCode} - ${projectName}`;
 
   return {
     root: root,
@@ -24,19 +24,19 @@ function buildSharePointFolderTree(project) {
       { name: "01_Planeacion", children: ["Alcance", "Programa", "Riesgos"] },
       { name: "02_Ejecucion", children: ["Bitacora", "Estimaciones", "Calidad"] },
       { name: "03_Cierre", children: ["Acta_Entrega", "Lecciones_Aprendidas"] },
-      { name: "Cliente_" + clientName, children: [] },
-      { name: "Ubicacion_" + location, children: [] }
+      { name: `Cliente_${clientName}`, children: [] },
+      { name: `Ubicacion_${location}`, children: [] }
     ]
   };
 }
 
 function listSharePointPaths(tree) {
   return tree.folders.reduce(function (paths, folder) {
-    var basePath = tree.root + "/" + folder.name;
+    var basePath = `${tree.root}/${folder.name}`;
     paths.push(basePath);
 
     folder.children.forEach(function (childFolder) {
-      paths.push(basePath + "/" + childFolder);
+      paths.push(`${basePath}/${childFolder}`);
     });
 
     return paths;
