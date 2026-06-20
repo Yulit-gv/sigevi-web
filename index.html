@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiGeVi Web - Generador de carpetas SharePoint</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>SiGeVi Web</h1>
+    <p>Generación inicial del árbol de carpetas para proyectos de construcción.</p>
+
+    <form id="project-form">
+      <label>
+        Código del proyecto
+        <input id="project-code" name="projectCode" required>
+      </label>
+      <label>
+        Nombre del proyecto
+        <input id="project-name" name="projectName" required>
+      </label>
+      <label>
+        Cliente
+        <input id="client-name" name="clientName" required>
+      </label>
+      <label>
+        Ubicación
+        <input id="project-location" name="location" required>
+      </label>
+      <button type="submit">Generar árbol para SharePoint</button>
+    </form>
+
+    <section id="result" class="result hidden">
+      <h2>Resultado</h2>
+      <p>Rutas sugeridas:</p>
+      <ul id="paths-list"></ul>
+      <p>Payload base (JSON):</p>
+      <pre id="json-output"></pre>
+    </section>
+  </main>
+
+  <script src="./src/sharepointFolderTree.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>
