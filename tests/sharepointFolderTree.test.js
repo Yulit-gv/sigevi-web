@@ -17,7 +17,7 @@ test("genera árbol base de carpetas para SharePoint", () => {
   assert.equal(tree.root, "MX-001 - Torre Centro");
   assert.equal(tree.folders[0].name, "00_Administrativo");
   assert.equal(tree.folders[4].name, "Cliente_Cliente Demo");
-  assert.equal(tree.folders[5].name, "Ubicacion_CDMX");
+  assert.equal(tree.folders[5].name, "Ubicación_CDMX");
 });
 
 test("lista rutas completas para creación en SharePoint", () => {
@@ -32,7 +32,7 @@ test("lista rutas completas para creación en SharePoint", () => {
 
   assert.ok(paths.includes("MX-002 - Plaza Norte/00_Administrativo/Contratos"));
   assert.ok(paths.includes("MX-002 - Plaza Norte/03_Cierre/Acta_Entrega"));
-  assert.ok(paths.includes("MX-002 - Plaza Norte/Ubicacion_Monterrey"));
+  assert.ok(paths.includes("MX-002 - Plaza Norte/Ubicación_Monterrey"));
 });
 
 test("falla cuando faltan campos requeridos", () => {

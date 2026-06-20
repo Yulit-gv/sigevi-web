@@ -20,12 +20,12 @@ function buildSharePointFolderTree(project) {
   return {
     root: root,
     folders: [
-      { name: "00_Administrativo", children: ["Contratos", "Permisos", "Facturacion"] },
-      { name: "01_Planeacion", children: ["Alcance", "Programa", "Riesgos"] },
-      { name: "02_Ejecucion", children: ["Bitacora", "Estimaciones", "Calidad"] },
+      { name: "00_Administrativo", children: ["Contratos", "Permisos", "Facturación"] },
+      { name: "01_Planeación", children: ["Alcance", "Programa", "Riesgos"] },
+      { name: "02_Ejecución", children: ["Bitácora", "Estimaciones", "Calidad"] },
       { name: "03_Cierre", children: ["Acta_Entrega", "Lecciones_Aprendidas"] },
       { name: `Cliente_${clientName}`, children: [] },
-      { name: `Ubicacion_${location}`, children: [] }
+      { name: `Ubicación_${location}`, children: [] }
     ]
   };
 }
