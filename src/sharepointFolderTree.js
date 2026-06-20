@@ -1,11 +1,11 @@
-function sanitizeFolderSegment(value) {
+const sanitizeFolderSegment = (value) => {
   return String(value || "")
     .trim()
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ");
-}
+};
 
-function buildSharePointFolderTree(project) {
+const buildSharePointFolderTree = (project) => {
   const projectCode = sanitizeFolderSegment(project.projectCode);
   const projectName = sanitizeFolderSegment(project.projectName);
   const clientName = sanitizeFolderSegment(project.clientName);
@@ -28,20 +28,20 @@ function buildSharePointFolderTree(project) {
       { name: `Ubicación_${location}`, children: [] }
     ]
   };
-}
+};
 
-function listSharePointPaths(tree) {
-  return tree.folders.reduce(function (paths, folder) {
-    var basePath = `${tree.root}/${folder.name}`;
+const listSharePointPaths = (tree) => {
+  return tree.folders.reduce((paths, folder) => {
+    const basePath = `${tree.root}/${folder.name}`;
     paths.push(basePath);
 
-    folder.children.forEach(function (childFolder) {
+    folder.children.forEach((childFolder) => {
       paths.push(`${basePath}/${childFolder}`);
     });
 
     return paths;
   }, []);
-}
+};
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {

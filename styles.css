@@ -52,6 +52,11 @@ button {
   display: none;
 }
 
+.error {
+  color: #a01818;
+  font-weight: 700;
+}
+
 pre {
   background: #0b1220;
   color: #f4f6f9;
