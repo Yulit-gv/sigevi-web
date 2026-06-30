@@ -2,6 +2,16 @@
 import streamlit as st
 from datetime import datetime
 
+# ============================================
+# CONFIGURACIÓN DE RUTAS (DEFINIDA UNA SOLA VEZ)
+# ============================================
+
+# Ruta fija para la estructura de carpetas
+RUTA_ESTRUCTURA_FIJA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
+
+# Ruta fija para los archivos Excel
+RUTA_EXCEL_FIJA = "data"  # Puedes cambiarla si quieres que también vaya a OneDrive
+
 # Configuración de la página
 st.set_page_config(
     page_title="SiGeVI - Sistema de Gestión Integral",
@@ -17,11 +27,9 @@ st.set_page_config(
 if 'username' not in st.session_state:
     st.session_state.username = "Usuario"
 
-if 'ruta_excel' not in st.session_state:
-    st.session_state.ruta_excel = "data"
-
-if 'ruta_estructura' not in st.session_state:
-    st.session_state.ruta_estructura = "./estructuras_generadas"
+# Siempre usar las rutas fijas (sin importar lo que haya en la sesión)
+st.session_state.ruta_excel = RUTA_EXCEL_FIJA
+st.session_state.ruta_estructura = RUTA_ESTRUCTURA_FIJA
 
 # ============================================
 # SIDEBAR - Navegación
@@ -55,8 +63,8 @@ with st.sidebar:
     st.caption(f"👤 Usuario: {st.session_state.username}")
     
     with st.expander("📁 Rutas actuales"):
-        st.caption(f"📄 Excel: `{st.session_state.get('ruta_excel', 'data')}`")
-        st.caption(f"📁 Estructura: `{st.session_state.get('ruta_estructura', './estructuras_generadas')}`")
+        st.caption(f"📄 Excel: `{st.session_state.ruta_excel}`")
+        st.caption(f"📁 Estructura: `{st.session_state.ruta_estructura}`")
 
 # ============================================
 # CONTENIDO PRINCIPAL - HEADER
