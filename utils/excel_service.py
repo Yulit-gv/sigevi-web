@@ -1,6 +1,7 @@
 # utils/excel_service.py
 import pandas as pd
 import os
+import tempfile
 from datetime import datetime
 import streamlit as st
 
@@ -11,23 +12,32 @@ class ExcelService:
         
         Args:
             ruta_base (str): Ruta base donde se guardarán los archivos.
-                             Si no se especifica, usa "data"
         """
+        # Detectar si estamos en Streamlit Cloud
+        in_streamlit_cloud = os.path.exists('/mount/src/')
+        
         if ruta_base:
             self.data_folder = ruta_base
         else:
-            self.data_folder = "data"
-        self._ensure_data_folder()
-    
-    def set_ruta_base(self, ruta_base):
-        """Actualiza la ruta base"""
-        self.data_folder = ruta_base
+            if in_streamlit_cloud:
+                # En Streamlit Cloud: usar carpeta temporal con permisos
+                self.data_folder = os.path.join(tempfile.gettempdir(), 'sigevi_data')
+            else:
+                # En local: usar carpeta data
+                self.data_folder = "data"
+        
         self._ensure_data_folder()
     
     def _ensure_data_folder(self):
         """Asegura que la carpeta data existe"""
-        if not os.path.exists(self.data_folder):
-            os.makedirs(self.data_folder)
+        try:
+            if not os.path.exists(self.data_folder):
+                os.makedirs(self.data_folder, exist_ok=True)
+        except Exception as e:
+            # Si no se puede crear, usar una carpeta temporal
+            import tempfile
+            self.data_folder = tempfile.gettempdir()
+            st.warning(f"⚠️ Usando carpeta temporal: {self.data_folder}")
     
     def _get_file_path(self, filename):
         """Obtiene la ruta completa de un archivo"""
@@ -76,10 +86,13 @@ class ExcelService:
         new_df = pd.DataFrame([new_row])
         df = pd.concat([df, new_df], ignore_index=True)
         
-        with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
-            df.to_excel(writer, sheet_name="Empresas", index=False)
-        
-        return new_id
+        try:
+            with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
+                df.to_excel(writer, sheet_name="Empresas", index=False)
+            return new_id
+        except Exception as e:
+            st.error(f"❌ Error al guardar: {str(e)}")
+            return None
     
     def empresa_existe(self, nombre):
         """Verifica si una empresa ya existe por nombre"""
@@ -153,10 +166,13 @@ class ExcelService:
         new_df = pd.DataFrame([new_row])
         df = pd.concat([df, new_df], ignore_index=True)
         
-        with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
-            df.to_excel(writer, sheet_name="Proyectos", index=False)
-        
-        return new_id
+        try:
+            with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
+                df.to_excel(writer, sheet_name="Proyectos", index=False)
+            return new_id
+        except Exception as e:
+            st.error(f"❌ Error al guardar: {str(e)}")
+            return None
     
     def proyecto_existe(self, nombre, empresa_id):
         """Verifica si un proyecto ya existe para una empresa"""
@@ -216,8 +232,11 @@ class ExcelService:
         new_df = pd.DataFrame([new_row])
         df = pd.concat([df, new_df], ignore_index=True)
         
-        with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
-            df.to_excel(writer, sheet_name="Bitacora", index=False)
+        try:
+            with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
+                df.to_excel(writer, sheet_name="Bitacora", index=False)
+        except Exception as e:
+            st.error(f"❌ Error al guardar bitácora: {str(e)}")
     
     def get_bitacora(self, limit=10):
         """Obtiene las últimas acciones de la bitácora"""
@@ -237,15 +256,7 @@ class ExcelService:
     # ========== REPORTES Y ARCHIVOS ==========
     
     def generar_archivo_empresa(self, empresa_id):
-        """
-        Genera un archivo Excel con la información de una empresa específica
-        
-        Args:
-            empresa_id (int): ID de la empresa
-        
-        Returns:
-            tuple: (éxito, mensaje, ruta_archivo)
-        """
+        """Genera un archivo Excel con la información de una empresa específica"""
         try:
             df = self.get_empresas()
             if df.empty:
@@ -255,7 +266,7 @@ class ExcelService:
             if empresa.empty:
                 return False, f"No se encontró la empresa con ID {empresa_id}", None
             
-            df_proyectos = self.get_proyectos_by_empresa(empresa_id)
+            df_projekty = self.get_proyectos_by_empresa(empresa_id)
             
             nombre_empresa = empresa.iloc[0]['Nombre'].replace(' ', '_')
             file_path = self._get_file_path(f"Empresa_{nombre_empresa}_{datetime.now().strftime('%Y%m%d')}.xlsx")
@@ -264,8 +275,8 @@ class ExcelService:
                 df_empresa = empresa.copy()
                 df_empresa.to_excel(writer, sheet_name="Informacion_Empresa", index=False)
                 
-                if not df_proyectos.empty:
-                    df_proyectos.to_excel(writer, sheet_name="Proyectos", index=False)
+                if not df_projekty.empty:
+                    df_projekty.to_excel(writer, sheet_name="Proyectos", index=False)
                 else:
                     pd.DataFrame({"Mensaje": ["No hay proyectos registrados para esta empresa"]}).to_excel(
                         writer, sheet_name="Proyectos", index=False
@@ -277,12 +288,7 @@ class ExcelService:
             return False, f"❌ Error al generar archivo: {str(e)}", None
     
     def generar_reporte_general(self):
-        """
-        Genera un reporte general con todas las empresas y sus proyectos
-        
-        Returns:
-            tuple: (éxito, mensaje, ruta_archivo)
-        """
+        """Genera un reporte general con todas las empresas y sus proyectos"""
         try:
             df_empresas = self.get_empresas()
             df_proyectos = self.get_proyectos()

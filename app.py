@@ -17,28 +17,24 @@ else:
 # ============================================
 # CONFIGURACIÓN DE RUTAS
 # ============================================
+# app.py - Sección de rutas
 
-# En producción: usar variables de entorno
-# En local: usar rutas fijas
+# Detectar si estamos en Streamlit Cloud
+IN_STREAMLIT_CLOUD = os.path.exists('/mount/src/')
 
-# Obtener rutas desde variables de entorno o usar las fijas
-RUTA_ESTRUCTURA = os.getenv('RUTA_ESTRUCTURA')
-RUTA_EXCEL = os.getenv('RUTA_EXCEL')
+# Ruta para Excel: en Streamlit Cloud usar carpeta temporal
+if IN_STREAMLIT_CLOUD:
+    import tempfile
+    RUTA_EXCEL_FIJA = os.path.join(tempfile.gettempdir(), 'sigevi_data')
+else:
+    RUTA_EXCEL_FIJA = "data"
 
-# Si no hay variables de entorno (entorno local), usar rutas fijas
-if not RUTA_ESTRUCTURA:
-    RUTA_ESTRUCTURA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
-
-if not RUTA_EXCEL:
-    RUTA_EXCEL = "data"
-
-# Configuración de la página
-st.set_page_config(
-    page_title="SiGeVI - Sistema de Gestión Integral",
-    page_icon="🏗️",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+# Ruta para estructuras: en Streamlit Cloud usar carpeta temporal
+if IN_STREAMLIT_CLOUD:
+    import tempfile
+    RUTA_ESTRUCTURA_FIJA = os.path.join(tempfile.gettempdir(), 'sigevi_estructuras')
+else:
+    RUTA_ESTRUCTURA_FIJA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
 
 # ============================================
 # INICIALIZAR SESIÓN
