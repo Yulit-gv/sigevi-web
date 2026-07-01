@@ -1,16 +1,36 @@
 # app.py
 import streamlit as st
+import os
 from datetime import datetime
+from dotenv import load_dotenv
 
 # ============================================
-# CONFIGURACIÓN DE RUTAS (DEFINIDA UNA SOLA VEZ)
+# CARGAR VARIABLES DE ENTORNO
 # ============================================
 
-# Ruta fija para la estructura de carpetas
-RUTA_ESTRUCTURA_FIJA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
+# Cargar .env.production si existe (producción), sino .env (local)
+if os.path.exists('.env.production'):
+    load_dotenv('.env.production')
+else:
+    load_dotenv()
 
-# Ruta fija para los archivos Excel
-RUTA_EXCEL_FIJA = "data"  # Puedes cambiarla si quieres que también vaya a OneDrive
+# ============================================
+# CONFIGURACIÓN DE RUTAS
+# ============================================
+
+# En producción: usar variables de entorno
+# En local: usar rutas fijas
+
+# Obtener rutas desde variables de entorno o usar las fijas
+RUTA_ESTRUCTURA = os.getenv('RUTA_ESTRUCTURA')
+RUTA_EXCEL = os.getenv('RUTA_EXCEL')
+
+# Si no hay variables de entorno (entorno local), usar rutas fijas
+if not RUTA_ESTRUCTURA:
+    RUTA_ESTRUCTURA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
+
+if not RUTA_EXCEL:
+    RUTA_EXCEL = "data"
 
 # Configuración de la página
 st.set_page_config(
@@ -27,9 +47,9 @@ st.set_page_config(
 if 'username' not in st.session_state:
     st.session_state.username = "Usuario"
 
-# Siempre usar las rutas fijas (sin importar lo que haya en la sesión)
-st.session_state.ruta_excel = RUTA_EXCEL_FIJA
-st.session_state.ruta_estructura = RUTA_ESTRUCTURA_FIJA
+# Usar las rutas configuradas
+st.session_state.ruta_excel = RUTA_EXCEL
+st.session_state.ruta_estructura = RUTA_ESTRUCTURA
 
 # ============================================
 # SIDEBAR - Navegación
@@ -65,6 +85,12 @@ with st.sidebar:
     with st.expander("📁 Rutas actuales"):
         st.caption(f"📄 Excel: `{st.session_state.ruta_excel}`")
         st.caption(f"📁 Estructura: `{st.session_state.ruta_estructura}`")
+    
+    # Mostrar entorno (local/producción)
+    if os.getenv('RUTA_ESTRUCTURA'):
+        st.caption("🌐 Entorno: **Producción**")
+    else:
+        st.caption("🖥️ Entorno: **Local**")
 
 # ============================================
 # CONTENIDO PRINCIPAL - HEADER

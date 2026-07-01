@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+.env
+*.log
+data/
+estructuras_generadas/
+.git/
+.gitignore
+README.md
+documentacion/
