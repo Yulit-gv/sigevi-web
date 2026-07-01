@@ -1,54 +1,63 @@
 # app.py
 import streamlit as st
 import os
+import tempfile
 from datetime import datetime
 from dotenv import load_dotenv
 
 # ============================================
-# CARGAR VARIABLES DE ENTORNO
+# 1. CONFIGURACIÓN DE LA PÁGINA (SIEMPRE PRIMERO)
 # ============================================
 
-# Cargar .env.production si existe (producción), sino .env (local)
-if os.path.exists('.env.production'):
-    load_dotenv('.env.production')
-else:
-    load_dotenv()
+st.set_page_config(
+    page_title="SiGeVI - Sistema de Gestión Integral",
+    page_icon="🏗️",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 # ============================================
-# CONFIGURACIÓN DE RUTAS
+# 2. CARGAR VARIABLES DE ENTORNO
 # ============================================
-# app.py - Sección de rutas
 
-# Detectar si estamos en Streamlit Cloud
+load_dotenv()
+
+# ============================================
+# 3. CONFIGURACIÓN DE RUTAS
+# ============================================
+
+# Detectar Streamlit Cloud
 IN_STREAMLIT_CLOUD = os.path.exists('/mount/src/')
 
-# Ruta para Excel: en Streamlit Cloud usar carpeta temporal
 if IN_STREAMLIT_CLOUD:
-    import tempfile
     RUTA_EXCEL_FIJA = os.path.join(tempfile.gettempdir(), 'sigevi_data')
-else:
-    RUTA_EXCEL_FIJA = "data"
-
-# Ruta para estructuras: en Streamlit Cloud usar carpeta temporal
-if IN_STREAMLIT_CLOUD:
-    import tempfile
     RUTA_ESTRUCTURA_FIJA = os.path.join(tempfile.gettempdir(), 'sigevi_estructuras')
 else:
+    RUTA_EXCEL_FIJA = "data"
     RUTA_ESTRUCTURA_FIJA = r"C:\Users\grupo\OneDrive - Grupo Constructor\Grupo Constructor - SiGeVi_Control"
 
+# Crear carpetas si no existen
+try:
+    os.makedirs(RUTA_EXCEL_FIJA, exist_ok=True)
+    os.makedirs(RUTA_ESTRUCTURA_FIJA, exist_ok=True)
+except:
+    pass
+
 # ============================================
-# INICIALIZAR SESIÓN
+# 4. INICIALIZAR SESIÓN
 # ============================================
 
 if 'username' not in st.session_state:
     st.session_state.username = "Usuario"
 
-# Usar las rutas configuradas
-st.session_state.ruta_excel = RUTA_EXCEL
-st.session_state.ruta_estructura = RUTA_ESTRUCTURA
+if 'ruta_excel' not in st.session_state:
+    st.session_state.ruta_excel = RUTA_EXCEL_FIJA
+
+if 'ruta_estructura' not in st.session_state:
+    st.session_state.ruta_estructura = RUTA_ESTRUCTURA_FIJA
 
 # ============================================
-# SIDEBAR - Navegación
+# 5. SIDEBAR - Navegación
 # ============================================
 
 with st.sidebar:
@@ -82,14 +91,14 @@ with st.sidebar:
         st.caption(f"📄 Excel: `{st.session_state.ruta_excel}`")
         st.caption(f"📁 Estructura: `{st.session_state.ruta_estructura}`")
     
-    # Mostrar entorno (local/producción)
-    if os.getenv('RUTA_ESTRUCTURA'):
-        st.caption("🌐 Entorno: **Producción**")
+    # Mostrar entorno
+    if IN_STREAMLIT_CLOUD:
+        st.caption("🌐 Entorno: **Streamlit Cloud**")
     else:
         st.caption("🖥️ Entorno: **Local**")
 
 # ============================================
-# CONTENIDO PRINCIPAL - HEADER
+# 6. CONTENIDO PRINCIPAL - HEADER
 # ============================================
 
 st.markdown("""
@@ -102,7 +111,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ============================================
-# IMPORTAR PÁGINAS
+# 7. IMPORTAR PÁGINAS
 # ============================================
 
 if menu == "🏠 Inicio":
@@ -122,7 +131,7 @@ elif menu == "⚙️ Configuración":
     configuracion.show()
 
 # ============================================
-# FOOTER
+# 8. FOOTER
 # ============================================
 
 st.markdown("""
